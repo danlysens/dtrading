@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTrading | Professional Journal</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            DEFAULT: '#6366f1', // Electric Indigo
+                            hover: '#4f46e5',
+                            bg: '#0f172a', // Slate 900
+                            card: '#1e293b', // Slate 800
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for a premium feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+        
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-brand-bg text-slate-200 antialiased h-screen overflow-hidden flex flex-col">
+
+    <div id="login-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-brand-bg/95 backdrop-blur-sm transition-all duration-500">
+        <div class="w-full max-w-md p-8 glass rounded-2xl shadow-2xl border border-slate-700/50 animate-slide-up">
+            <div class="flex flex-col items-center mb-8">
+                <div class="p-3 bg-brand/10 rounded-full mb-4">
+                    <i data-lucide="trending-up" class="w-10 h-10 text-brand"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white tracking-tight">DTrading</h1>
+                <p class="text-slate-400 mt-2 text-sm">Professional Trading Journal</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Username</label>
+                    <input type="text" id="username-input" placeholder="Enter your handle..." required
+                        class="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-colors placeholder-slate-600">
+                </div>
+                <button type="submit" 
+                    class="w-full bg-brand hover:bg-brand-hover text-white font-medium py-3 rounded-lg shadow-lg shadow-brand/20 transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <span>Access Terminal</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-content" class="hidden flex-col h-full opacity-0 transition-opacity duration-700">
+        
+        <nav class="border-b border-slate-800 bg-brand-bg/50 backdrop-blur-md sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16 items-center">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="layers" class="text-brand w-6 h-6"></i>
+                        <span class="font-bold text-xl text-white tracking-tight">DTrading</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="hidden md:flex items-center gap-2 text-sm text-slate-400">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                            <span id="user-display">Trader</span>
+                        </div>
+                        <button onclick="logout()" class="text-slate-400 hover:text-white transition-colors">
+                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <div class="max-w-7xl mx-auto space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-slide-up" style="animation-delay: 100ms;">
+                    <div class="glass p-5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-slate-400 uppercase">Total Trades</p>
+                                <h3 class="text-2xl font-bold text-white mt-1" id="stat-total">0</h3>
+                            </div>
+                            <div class="p-2 bg-slate-800 rounded-lg text-slate-400">
+                                <i data-lucide="activity" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-slate-400 uppercase">Win Rate</p>
+                                <h3 class="text-2xl font-bold text-brand mt-1" id="stat-winrate">0%</h3>
+                            </div>
+                            <div class="p-2 bg-slate-800 rounded-lg text-brand">
+                                <i data-lucide="percent" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-5 rounded-xl border border-slate-800">
+                         <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-slate-400 uppercase">Wins</p>
+                                <h3 class="text-2xl font-bold text-emerald-400 mt-1" id="stat-wins">0</h3>
+                            </div>
+                            <div class="p-2 bg-slate-800 rounded-lg text-emerald-400">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-start">
+                           <div>
+                               <p class="text-xs font-medium text-slate-400 uppercase">Losses</p>
+                               <h3 class="text-2xl font-bold text-rose-400 mt-1" id="stat-losses">0</h3>
+                           </div>
+                           <div class="p-2 bg-slate-800 rounded-lg text-rose-400">
+                               <i data-lucide="trending-down" class="w-5 h-5"></i>
+                           </div>
+                       </div>
+                   </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 animate-slide-up" style="animation-delay: 200ms;">
+                    
+                    <div class="lg:col-span-1">
+                        <div class="glass rounded-xl p-6 border border-slate-800 sticky top-6">
+                            <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                                <i data-lucide="pen-tool" class="w-4 h-4 text-brand"></i> New Entry
+                            </h2>
+                            <form id="trade-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Asset</label>
+                                    <input type="text" id="asset" placeholder="e.g. BTC/USD" required
+                                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Strategy</label>
+                                    <input type="text" id="strategy" placeholder="e.g. EMA Crossover" required
+                                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-colors">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-slate-400 mb-1">Entry Price</label>
+                                        <input type="number" step="any" id="entry-price" placeholder="0.00" required
+                                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-colors">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-slate-400 mb-1">Exit Price</label>
+                                        <input type="number" step="any" id="exit-price" placeholder="0.00" required
+                                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-colors">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Outcome</label>
+                                    <select id="result" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-colors appearance-none">
+                                        <option value="WIN">Win</option>
+                                        <option value="LOSS">Loss</option>
+                                        <option value="BE">Break Even</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full bg-brand hover:bg-brand-hover text-white font-medium py-2 rounded-lg transition-colors shadow-lg shadow-brand/20 mt-2">
+                                    Log Trade
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2">
+                        <div class="glass rounded-xl border border-slate-800 overflow-hidden min-h-[400px]">
+                            <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/30">
+                                <h2 class="text-lg font-semibold text-white">Recent Trades</h2>
+                                <button onclick="clearData()" class="text-xs text-rose-500 hover:text-rose-400">Reset Data</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm text-slate-400">
+                                    <thead class="text-xs uppercase bg-slate-900/50 text-slate-500">
+                                        <tr>
+                                            <th class="px-6 py-3 font-medium">Asset</th>
+                                            <th class="px-6 py-3 font-medium">Strategy</th>
+                                            <th class="px-6 py-3 font-medium">Entry/Exit</th>
+                                            <th class="px-6 py-3 font-medium text-right">Result</th>
+                                            <th class="px-6 py-3 font-medium text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="trade-list-body" class="divide-y divide-slate-800">
+                                        </tbody>
+                                </table>
+                            </div>
+                            <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-slate-500">
+                                <i data-lucide="clipboard-list" class="w-12 h-12 mb-3 opacity-20"></i>
+                                <p>No trades recorded yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="border-t border-slate-800 py-6 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <p class="text-slate-500 text-sm font-light italic">"Practice makes perfect"</p>
+                <p class="text-slate-600 text-xs mt-1">DTrading Local Environment</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Constants
+        const STORAGE_USER = 'dtrading_user';
+        const STORAGE_TRADES = 'dtrading_trades';
+
+        // State
+        let currentUser = localStorage.getItem(STORAGE_USER);
+        let trades = JSON.parse(localStorage.getItem(STORAGE_TRADES)) || [];
+
+        // DOM Elements
+        const loginScreen = document.getElementById('login-screen');
+        const loginForm = document.getElementById('login-form');
+        const usernameInput = document.getElementById('username-input');
+        const appContent = document.getElementById('app-content');
+        const userDisplay = document.getElementById('user-display');
+        const tradeForm = document.getElementById('trade-form');
+        const tradeListBody = document.getElementById('trade-list-body');
+        const emptyState = document.getElementById('empty-state');
+
+        // Stats Elements
+        const statTotal = document.getElementById('stat-total');
+        const statWinrate = document.getElementById('stat-winrate');
+        const statWins = document.getElementById('stat-wins');
+        const statLosses = document.getElementById('stat-losses');
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --- AUTHENTICATION LOGIC ---
+
+        function init() {
+            if (currentUser) {
+                showApp();
+            } else {
+                loginScreen.classList.remove('hidden');
+            }
+            renderTrades();
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = usernameInput.value.trim();
+            if (username) {
+                currentUser = username;
+                localStorage.setItem(STORAGE_USER, currentUser);
+                
+                // Animation for login exit
+                loginScreen.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    loginScreen.classList.add('hidden');
+                    showApp();
+                }, 500);
+            }
+        });
+
+        function showApp() {
+            appContent.classList.remove('hidden');
+            // Trigger reflow
+            void appContent.offsetWidth; 
+            appContent.classList.remove('opacity-0');
+            userDisplay.textContent = currentUser;
+        }
+
+        function logout() {
+            localStorage.removeItem(STORAGE_USER);
+            location.reload();
+        }
+
+        // --- CORE LOGIC ---
+
+        tradeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newTrade = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString(),
+                asset: document.getElementById('asset').value.toUpperCase(),
+                strategy: document.getElementById('strategy').value,
+                entry: document.getElementById('entry-price').value,
+                exit: document.getElementById('exit-price').value,
+                result: document.getElementById('result').value
+            };
+
+            trades.unshift(newTrade); // Add to beginning of array
+            saveData();
+            renderTrades();
+            tradeForm.reset();
+            
+            // Brief highlight animation could go here
+        });
+
+        function deleteTrade(id) {
+            if(confirm('Delete this trade record?')) {
+                trades = trades.filter(t => t.id !== id);
+                saveData();
+                renderTrades();
+            }
+        }
+
+        function clearData() {
+            if(confirm('This will wipe all your trade history. Are you sure?')) {
+                trades = [];
+                saveData();
+                renderTrades();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_TRADES, JSON.stringify(trades));
+        }
+
+        // --- RENDERING ---
+
+        function renderTrades() {
+            tradeListBody.innerHTML = '';
+            
+            if (trades.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                
+                trades.forEach(trade => {
+                    // Result Styling
+                    let badgeColor = '';
+                    if(trade.result === 'WIN') badgeColor = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    else if(trade.result === 'LOSS') badgeColor = 'bg-rose-500/10 text-rose-400 border border-rose-500/20';
+                    else badgeColor = 'bg-slate-700 text-slate-300';
+
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-slate-800/50 transition-colors group animate-fade-in';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="font-medium text-white">${trade.asset}</div>
+                            <div class="text-xs text-slate-500">${trade.date}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs">${trade.strategy}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-xs">
+                            <div><span class="text-slate-500">In:</span> <span class="text-slate-300">${trade.entry}</span></div>
+                            <div><span class="text-slate-500">Out:</span> <span class="text-slate-300">${trade.exit}</span></div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeColor}">
+                                ${trade.result}
+                            </span>
+                        </td>
+                         <td class="px-6 py-4 whitespace-nowrap text-right">
+                            <button onclick="deleteTrade(${trade.id})" class="text-slate-600 hover:text-rose-500 transition-colors opacity-0 group-hover:opacity-100">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    `;
+                    tradeListBody.appendChild(row);
+                });
+            }
+
+            updateStats();
+            lucide.createIcons(); // Re-init icons for new rows
+        }
+
+        function updateStats() {
+            const total = trades.length;
+            const wins = trades.filter(t => t.result === 'WIN').length;
+            const losses = trades.filter(t => t.result === 'LOSS').length;
+            const winRate = total > 0 ? ((wins / total) * 100).toFixed(1) : 0;
+
+            statTotal.innerText = total;
+            statWinrate.innerText = `${winRate}%`;
+            statWins.innerText = wins;
+            statLosses.innerText = losses;
+        }
+
+        // Run Init
+        init();
+
+    </script>
+</body>
+</html>
